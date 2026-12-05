@@ -49,6 +49,7 @@ Works on every country served by ais.usvisa-info.com (Canada, UK, Ireland, Spain
 | `dev/captures/` | Redacted page captures only. Never commit real account pages |
 | `docs/` | Client guide, agency proposal, investor brief, build plan (PDF) |
 | `HANDOVER.md` | Developer handover: architecture, testing, roadmap, risks |
+| `docs/DEPLOYMENT-AND-USAGE.md` | How to run, test, deploy and support it |
 
 ## Working in git
 - `main` is always releasable. Work on branches named `feature/<topic>` or `fix/<topic>` and open a pull request.
