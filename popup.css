@@ -1,0 +1,19 @@
+body{font:13px/1.4 system-ui,sans-serif;width:420px;margin:0;padding:12px;background:#f6f7f9;color:#222}
+h1{font-size:16px;margin:0 0 8px}
+h2{font-size:13px;margin:10px 0 4px}
+section{background:#fff;border-radius:8px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:6px}
+.grid2{display:flex;gap:6px;align-items:center}
+input[type=email],input[type=password],input[type=text]#clientLabel,input[type=url],input[type=text]#telegramChatId{width:100%;box-sizing:border-box;margin-top:4px}
+input,select,button{font:inherit;padding:4px 6px}
+button{cursor:pointer}
+button.primary{background:#2457c5;color:#fff;border:0;border-radius:4px;padding:6px 14px}
+table{width:100%;margin-top:6px;border-collapse:collapse}
+td{padding:3px 4px;border-bottom:1px solid #eee}
+.hint{color:#666;font-size:12px;margin:4px 0 0}
+.ok{color:#1b5e20}
+ul{list-style:none;margin:0;padding:0;max-height:140px;overflow:auto;font-size:12px}
+li{padding:2px 0;border-bottom:1px solid #f0f0f0}
+li.error{color:#b00020} li.success{color:#1b5e20}
+.del{cursor:pointer;color:#b00020}

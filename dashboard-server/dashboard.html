@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visa Slot Watcher - Dashboard</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#eef0f4;color:#222}
+header{background:#1f2d4d;color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}
+input,button,select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid #bbb}
+main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.label{font-weight:700;font-size:15px;word-break:break-word}
+.badge{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.watching{background:#e3eefc;color:#1a4a8a}.slot_found{background:#fff3cd;color:#7a5b00}.booking{background:#fde2c8;color:#8a4300}
+.booked{background:#d7f2de;color:#14612b}.error{background:#fadadd;color:#8b1a24}.paused{background:#e4e4e4;color:#444}.offline{background:#e4e4e4;color:#666}
+.meta{color:#666;font-size:12px;margin:6px 0}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.box div{background:#f4f1ec;border-radius:8px;padding:8px 10px}
+.box small{display:block;color:#888;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.msg{margin-top:8px;font-size:12px;color:#444}
+.del{color:#b00020;cursor:pointer;font-size:12px;float:right}
+#err{color:#ffb4b4}
+</style></head><body>
+<header><h1>Visa Slot Watcher - Clients</h1>
+<select id="filter"><option value="">All</option><option>watching</option><option>slot_found</option><option>booking</option><option>booked</option><option>error</option><option>paused</option><option>offline</option></select>
+<input id="token" type="password" placeholder="Dashboard token"><button id="go">Load</button><span id="err"></span></header>
+<main id="grid"></main>
+<script>
+const FAC={89:'Calgary',90:'Halifax',91:'Montreal',92:'Ottawa',93:'Quebec City',94:'Toronto',95:'Vancouver'};
+const $=(i)=>document.getElementById(i);
+let token=sessionStorage.getItem('dash_token')||''; $('token').value=token;
+const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!==undefined)e.textContent=x; return e;};
+const fmt=(t)=>t?new Date(t).toLocaleString():'-';
+const fname=(o)=>o.facilityName||FAC[o.facilityId]||o.facilityId;
+const slotTxt=(s)=>s?`${s.date} ${s.time} ${fname(s)}`:'-';
+let data=[];
+function effStatus(c){ return c.status!=='booked' && Date.now()-c.lastSeen>10*60000 ? 'offline' : c.status; }
+function render(){
+  const f=$('filter').value, g=$('grid'); g.textContent='';
+  data.filter(c=>!f||effStatus(c)===f).forEach(c=>{
+    const st=effStatus(c), card=el('div','card'), top=el('div','top');
+    top.append(el('div','label',c.label), el('span','badge '+st,st.replace('_',' ')));
+    const del=el('span','del','remove'); del.onclick=async()=>{ if(confirm('Remove '+c.label+'?')){ await fetch('/api/clients/'+c.clientId,{method:'DELETE',headers:{Authorization:'Bearer '+token}}); load(); } };
+    card.append(del, top, el('div','meta',`${c.country?c.country.toUpperCase()+' | ':''}Added ${fmt(c.addedAt)}${c.bookedAt?' | Booked '+fmt(c.bookedAt):''} | Last seen ${fmt(c.lastSeen)} | mode: ${c.mode||'-'}`));
+    const box=el('div','box'), a=el('div'), b=el('div');
+    a.append(el('small',null,'Preferred'), el('span',null,(c.ranges||[]).map(r=>`${fname(r)}: ${r.from} to ${r.to}`).join('\n')||'-'));
+    a.lastChild.style.whiteSpace='pre-line';
+    b.append(el('small',null,c.bookedSlot?'Appointment':'Last slot seen'), el('span',null,slotTxt(c.bookedSlot||c.slot)));
+    box.append(a,b); card.append(box, el('div','msg',c.message||'')); g.append(card);
+  });
+}
+async function load(){
+  token=$('token').value.trim(); sessionStorage.setItem('dash_token',token); $('err').textContent='';
+  try{ const r=await fetch('/api/clients',{headers:{Authorization:'Bearer '+token}});
+    if(r.status===401){ $('err').textContent='Wrong token'; return; }
+    data=await r.json(); render(); }catch(e){ $('err').textContent='Cannot reach server'; }
+}
+$('go').onclick=load; $('filter').onchange=render;
+if(token){ load(); } setInterval(()=>{ if(token) load(); },10000);
+</script></body></html>

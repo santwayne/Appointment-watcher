@@ -1,0 +1,9 @@
+{
+  "name": "appointment-watcher-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agency dashboard for the Appointment Watcher extension",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

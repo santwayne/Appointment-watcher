@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Visa Slot Watcher</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<h1>Visa Slot Watcher</h1>
+
+<section>
+  <label class="row"><input type="checkbox" id="enabled"> <b>Watcher on</b></label>
+  <div class="row">
+    <label><input type="radio" name="mode" value="alert"> Alert only (you click to book)</label>
+  </div>
+  <div class="row">
+    <label><input type="radio" name="mode" value="confirm"> Ask me to confirm each slot, then book</label>
+  </div>
+  <div class="row">
+    <label><input type="radio" name="mode" value="book"> Auto-book first matching slot</label>
+  </div>
+  <p class="hint" id="modeHint"></p>
+</section>
+
+<section>
+  <h2>Earlier-than-current filter</h2>
+  <label class="row"><input type="checkbox" id="onlyEarlier"> Only slots earlier than my current appointment</label>
+  <div class="row"><label for="currentDate">Current appointment date (optional override)</label> <input type="date" id="currentDate"></div>
+  <p class="hint" id="detected">Detected from your account page: none yet.</p>
+  <p class="hint">With the filter on and no current date known, the watcher waits instead of alerting or booking.</p>
+</section>
+
+<section>
+  <h2>Date ranges</h2>
+  <form id="rangeForm" class="grid">
+    <select id="facility" required><option value="" disabled selected>Location</option></select>
+    <input type="date" id="from" required>
+    <input type="date" id="to" required>
+    <button type="submit">Add</button>
+  </form>
+  <p class="hint" id="locHint"></p>
+  <table id="ranges"><tbody></tbody></table>
+</section>
+
+<section>
+  <h2>Check interval (seconds)</h2>
+  <div class="grid2">
+    <input type="number" id="minSec" min="60" max="900" step="5"> to
+    <input type="number" id="maxSec" min="60" max="1800" step="5">
+  </div>
+  <p class="hint">Minimum 60s. Faster polling risks the account being rate-limited or flagged.</p>
+</section>
+
+<section>
+  <h2>Auto-login (optional)</h2>
+  <label class="row"><input type="checkbox" id="autoLogin"> Sign in again if the session expires</label>
+  <input type="email" id="email" placeholder="Email" autocomplete="off">
+  <input type="password" id="password" placeholder="Password" autocomplete="off">
+  <p class="hint">Stored only in this browser's local extension storage (never synced). Leave off if you prefer to sign in yourself.</p>
+</section>
+
+<section>
+  <h2>Phone alerts (optional)</h2>
+  <input type="password" id="telegramToken" placeholder="Telegram bot token (from @BotFather)" autocomplete="off">
+  <input type="text" id="telegramChatId" placeholder="Telegram chat ID" autocomplete="off">
+  <input type="url" id="webhookUrl" placeholder="Webhook URL (https) for WhatsApp/SMS relays" autocomplete="off">
+  <div class="row"><button id="testPhone">Save and send test</button> <span id="phoneResult" class="hint"></span></div>
+  <p class="hint">Alerts: slot found, booked, booking failed, session expired, paused. Messages contain the client label and slot, never passwords or IDs.</p>
+</section>
+
+<section>
+  <h2>Operator dashboard (optional)</h2>
+  <input type="text" id="clientLabel" placeholder="Client label (e.g. first name or file no.)" autocomplete="off">
+  <input type="url" id="dashboardUrl" placeholder="Dashboard URL (https://...)" autocomplete="off">
+  <input type="password" id="dashboardToken" placeholder="Dashboard token" autocomplete="off">
+  <p class="hint">Sends only: your label, status, date ranges and the slot found or booked. Never passwords, passport or DS-160 numbers.</p>
+</section>
+
+<section>
+  <div class="row" id="bookedBox" hidden>
+    <b id="bookedText"></b> <button id="resetBooked">Reset</button>
+  </div>
+  <div class="row">
+    <button id="save" class="primary">Save</button>
+    <button id="exportLogs">Export logs</button>
+    <button id="clearLogs">Clear logs</button>
+  </div>
+  <div id="saved" class="ok" hidden>Saved</div>
+  <h2>Recent activity</h2>
+  <ul id="logs"></ul>
+</section>
+<script src="popup.js"></script>
+</body>
+</html>
